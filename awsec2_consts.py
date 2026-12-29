@@ -55,12 +55,18 @@ EC2_PAGINATION_SUPPORTED_ACTIONS = {
 }
 
 EC2_INVALID_LIMIT_MSG = "Please provide a non-zero positive integer in {param_name}"
-EC2_BAD_ASSET_CONFIG_MSG = "Please provide access keys or select assume role check box in asset configuration"
+EC2_BAD_ASSET_CONFIG_MSG = (
+    "Please provide access keys or select assume role check box in asset configuration"
+)
 EC2_ROLE_CREDENTIALS_FAILURE_MSG = "Failed to retrieve EC2 role credentials from instance"
 
-EC2_ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+EC2_ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 EC2_VALID_INT_MSG = "Please provide a valid integer value in the '{param}' parameter"
-EC2_NON_NEG_NON_ZERO_INT_MSG = "Please provide a valid non-zero positive integer value in '{param}' parameter"
+EC2_NON_NEG_NON_ZERO_INT_MSG = (
+    "Please provide a valid non-zero positive integer value in '{param}' parameter"
+)
 EC2_NON_NEG_INT_MSG = "Please provide a valid non-negative integer value in the '{param}' parameter"
 
 EC2_RESOURCE_TYPES = ["instance", "network_interface"]

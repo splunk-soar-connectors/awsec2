@@ -95,16 +95,24 @@ class AwsEc2Connector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, EC2_VALID_INT_MSG.format(param=key)), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, EC2_VALID_INT_MSG.format(param=key)
+                    ), None
 
                 parameter = int(parameter)
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, EC2_VALID_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, EC2_VALID_INT_MSG.format(param=key)
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, EC2_NON_NEG_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, EC2_NON_NEG_INT_MSG.format(param=key)
+                ), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, EC2_NON_NEG_NON_ZERO_INT_MSG.format(param=key)), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, EC2_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -148,13 +156,20 @@ class AwsEc2Connector(BaseConnector):
         try:
             boto_func = getattr(self._service, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), None
+            )
 
         try:
             resp_json = boto_func(**kwargs)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"The boto3 call to ec2 failed. {error_message}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"The boto3 call to ec2 failed. {error_message}"
+                ),
+                None,
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS), self._sanitize_data(resp_json)
 
@@ -180,7 +195,9 @@ class AwsEc2Connector(BaseConnector):
                 self.save_progress("Using temporary assume role credentials for action")
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Failed to get temporary credentials: {error_message}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Failed to get temporary credentials: {error_message}"
+                )
 
         if not region:
             region = self._region
@@ -201,7 +218,9 @@ class AwsEc2Connector(BaseConnector):
                 self._service = client(service, region_name=region, config=boto_config)
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Could not create boto3 client: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Could not create boto3 client: {error_message}"
+            )
 
         return phantom.APP_SUCCESS
 
@@ -221,7 +240,9 @@ class AwsEc2Connector(BaseConnector):
 
     def _create_resource(self, action_result, resource_type, identifier=None, param=None):
         if resource_type not in EC2_RESOURCE_TYPES:
-            return action_result.set_status(phantom.APP_ERROR, f"Incorrect resource type: {resource_type}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Incorrect resource type: {resource_type}"
+            )
 
         boto_config = None
 
@@ -247,7 +268,9 @@ class AwsEc2Connector(BaseConnector):
                 self.save_progress("Using temporary assume role credentials for action")
             except Exception as e:
                 error_message = self._get_error_message_from_exception(e)
-                return action_result.set_status(phantom.APP_ERROR, f"Failed to get temporary credentials:{error_message}")
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Failed to get temporary credentials:{error_message}"
+                )
 
         try:
             if self._access_key and self._secret_key:
@@ -269,16 +292,23 @@ class AwsEc2Connector(BaseConnector):
             elif resource_type == "network_interface" and identifier:
                 self._service = ec2.NetworkInterface(identifier)
             else:
-                return action_result.set_status(phantom.APP_ERROR, "Could not create boto3 instance: incorrect resource parameters")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Could not create boto3 instance: incorrect resource parameters",
+                )
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Could not create boto3 instance: {error_message}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Could not create boto3 instance: {error_message}"
+            )
 
         return phantom.APP_SUCCESS
 
     def _handle_test_connectivity(self, param):
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         self.save_progress("Querying AWS to check credentials")
 
@@ -286,7 +316,9 @@ class AwsEc2Connector(BaseConnector):
             return action_result.get_status()
 
         # make rest call
-        ret_val, _resp_json = self._make_boto_call(action_result, "describe_security_groups", MaxResults=5)
+        ret_val, _resp_json = self._make_boto_call(
+            action_result, "describe_security_groups", MaxResults=5
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress("Test Connectivity Failed")
@@ -322,10 +354,15 @@ class AwsEc2Connector(BaseConnector):
                 return []
 
             if next_token:
-                ret_val, response = self._make_boto_call(action_result, method_name, NextToken=next_token, **kwargs)
+                ret_val, response = self._make_boto_call(
+                    action_result, method_name, NextToken=next_token, **kwargs
+                )
             else:
                 ret_val, response = self._make_boto_call(action_result, method_name, **kwargs)
-                if phantom.is_fail(ret_val) and "InvalidParameterCombination" in action_result.get_message():
+                if (
+                    phantom.is_fail(ret_val)
+                    and "InvalidParameterCombination" in action_result.get_message()
+                ):
                     kwargs.pop("MaxResults", None)
                     self.debug_print("Retrying the call without pagination")
                     ret_val, response = self._make_boto_call(action_result, method_name, **kwargs)
@@ -363,7 +400,9 @@ class AwsEc2Connector(BaseConnector):
                 return phantom.APP_SUCCESS, evaluated_filters
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
-            return action_result.set_status(phantom.APP_ERROR, f"Error occurred while parsing filter: {error_message}"), None
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Error occurred while parsing filter: {error_message}"
+            ), None
 
     def _parse_tag_specifications(self, tag_specs, action_result):
         try:
@@ -376,7 +415,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -420,7 +461,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -444,7 +487,9 @@ class AwsEc2Connector(BaseConnector):
         if dry_run:
             args["DryRun"] = dry_run
 
-        list_reservations = self._paginator("describe_instances", limit, action_result, key="Reservations", **args)
+        list_reservations = self._paginator(
+            "describe_instances", limit, action_result, key="Reservations", **args
+        )
         if action_result.get_message():
             return action_result.get_status()
 
@@ -480,7 +525,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -504,7 +551,9 @@ class AwsEc2Connector(BaseConnector):
         if dry_run:
             args["DryRun"] = dry_run
 
-        list_subnets = self._paginator("describe_subnets", limit, action_result, key="Subnets", **args)
+        list_subnets = self._paginator(
+            "describe_subnets", limit, action_result, key="Subnets", **args
+        )
         if action_result.get_message():
             return action_result.get_status()
 
@@ -522,7 +571,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -564,7 +615,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -598,7 +651,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -635,7 +690,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -661,7 +718,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("autoscaling", action_result, param):
             return action_result.get_status()
@@ -670,7 +729,10 @@ class AwsEc2Connector(BaseConnector):
         autoscaling_group_name = param["autoscaling_group_name"]
         should_decrement_desired_capacity = param.get("should_decrement_desired_capacity", False)
 
-        args = {"AutoScalingGroupName": autoscaling_group_name, "ShouldDecrementDesiredCapacity": should_decrement_desired_capacity}
+        args = {
+            "AutoScalingGroupName": autoscaling_group_name,
+            "ShouldDecrementDesiredCapacity": should_decrement_desired_capacity,
+        }
         if instance_ids:
             args["InstanceIds"] = self._parse_comma_separated_ids(instance_ids)
 
@@ -693,7 +755,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("autoscaling", action_result, param):
             return action_result.get_status()
@@ -724,19 +788,25 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("elb", action_result, param):
             return action_result.get_status()
 
         load_balancer_name = param["load_balancer_name"]
         instance_ids = param["instance_ids"]
-        instance_id_dict = [{"InstanceId": item.strip()} for item in instance_ids.split(",") if item]
+        instance_id_dict = [
+            {"InstanceId": item.strip()} for item in instance_ids.split(",") if item
+        ]
 
         args = {"LoadBalancerName": load_balancer_name, "Instances": instance_id_dict}
 
         # make rest call
-        ret_val, response = self._make_boto_call(action_result, "deregister_instances_from_load_balancer", **args)
+        ret_val, response = self._make_boto_call(
+            action_result, "deregister_instances_from_load_balancer", **args
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -753,19 +823,25 @@ class AwsEc2Connector(BaseConnector):
     def _handle_register_instance(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("elb", action_result, param):
             return action_result.get_status()
 
         load_balancer_name = param["load_balancer_name"]
         instance_ids = param["instance_ids"]
-        instance_id_dict = [{"InstanceId": item.strip()} for item in instance_ids.split(",") if item]
+        instance_id_dict = [
+            {"InstanceId": item.strip()} for item in instance_ids.split(",") if item
+        ]
 
         args = {"LoadBalancerName": load_balancer_name, "Instances": instance_id_dict}
 
         # make boto call
-        ret_val, response = self._make_boto_call(action_result, "register_instances_with_load_balancer", **args)
+        ret_val, response = self._make_boto_call(
+            action_result, "register_instances_with_load_balancer", **args
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -782,7 +858,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -797,7 +875,9 @@ class AwsEc2Connector(BaseConnector):
         if dry_run:
             args["DryRun"] = dry_run
         if tag_specifications:
-            ret_val, tag_specifications = self._parse_tag_specifications(tag_specifications, action_result)
+            ret_val, tag_specifications = self._parse_tag_specifications(
+                tag_specifications, action_result
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
@@ -822,7 +902,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -837,7 +919,9 @@ class AwsEc2Connector(BaseConnector):
         elif group_name:
             args["GroupName"] = group_name
         else:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide one of the 'group id' or 'group name' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide one of the 'group id' or 'group name' parameter"
+            )
 
         if dry_run:
             args["DryRun"] = dry_run
@@ -851,13 +935,17 @@ class AwsEc2Connector(BaseConnector):
         # Add the response into the data section
         action_result.add_data(response)
 
-        return action_result.set_status(phantom.APP_SUCCESS, "Successfully deleted the security group")
+        return action_result.set_status(
+            phantom.APP_SUCCESS, "Successfully deleted the security group"
+        )
 
     def _handle_describe_snapshots(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -887,7 +975,9 @@ class AwsEc2Connector(BaseConnector):
         if dry_run:
             args["DryRun"] = dry_run
 
-        list_snapshots = self._paginator("describe_snapshots", limit, action_result, key="Snapshots", **args)
+        list_snapshots = self._paginator(
+            "describe_snapshots", limit, action_result, key="Snapshots", **args
+        )
         if action_result.get_message():
             return action_result.get_status()
 
@@ -905,7 +995,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -942,17 +1034,23 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         try:
             source_region = EC2_REGION_DICT[param["source_region"]]
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Please provide valid value for 'source region' parameter")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Please provide valid value for 'source region' parameter"
+            )
 
         args = {
             "SourceRegion": source_region,
             "SourceSnapshotId": param["source_snapshot_id"],
-            "Description": param.get("description", f"[Copied {param['source_snapshot_id']} from {source_region}]"),
+            "Description": param.get(
+                "description", f"[Copied {param['source_snapshot_id']} from {source_region}]"
+            ),
         }
 
         if param.get("encrypted", False):
@@ -962,10 +1060,15 @@ class AwsEc2Connector(BaseConnector):
             try:
                 args["DestinationRegion"] = EC2_REGION_DICT[param.get("destination_region")]
             except Exception:
-                return action_result.set_status(phantom.APP_ERROR, "Please provide valid value for 'destination region' parameter")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    "Please provide valid value for 'destination region' parameter",
+                )
 
             # The client should be of the destination region
-            if not self._create_client("ec2", action_result, param, region=args["DestinationRegion"]):
+            if not self._create_client(
+                "ec2", action_result, param, region=args["DestinationRegion"]
+            ):
                 return action_result.get_status()
         else:
             if not self._create_client("ec2", action_result, param):
@@ -985,7 +1088,9 @@ class AwsEc2Connector(BaseConnector):
             args["DryRun"] = param.get("dry_run")
 
         if param.get("tag_specifications"):
-            ret_val, tag_specifications = self._parse_tag_specifications(param.get("tag_specifications"), action_result)
+            ret_val, tag_specifications = self._parse_tag_specifications(
+                param.get("tag_specifications"), action_result
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
@@ -1009,7 +1114,9 @@ class AwsEc2Connector(BaseConnector):
     def _handle_delete_snapshot(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -1039,7 +1146,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         instance_id = param["instance_id"]
 
@@ -1073,7 +1182,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         instance_id = param["instance_id"]
         tag_key = param["tag_key"]
@@ -1102,7 +1213,9 @@ class AwsEc2Connector(BaseConnector):
             return action_result.get_status()
 
         if not response.get("Tags"):
-            resp_message = f"No tags found with the tag key: {tag_key} in the instance with ID: {instance_id}"
+            resp_message = (
+                f"No tags found with the tag key: {tag_key} in the instance with ID: {instance_id}"
+            )
             return action_result.set_status(phantom.APP_ERROR, resp_message)
 
         # Add the response into the data section
@@ -1116,7 +1229,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         instance_id = param["instance_id"]
 
@@ -1132,7 +1247,8 @@ class AwsEc2Connector(BaseConnector):
 
         if not tag_key and tag_value:
             return action_result.set_status(
-                phantom.APP_ERROR, "Providing tag value without a tag key performs nothing and hence, it is not allowed"
+                phantom.APP_ERROR,
+                "Providing tag value without a tag key performs nothing and hence, it is not allowed",
             )
 
         if tag_key and tag_value is None:
@@ -1165,7 +1281,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -1203,7 +1321,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -1225,7 +1345,9 @@ class AwsEc2Connector(BaseConnector):
 
         # Add a dictionary that is made up of the most important values from data into the summary
         summary = action_result.update_summary({})
-        summary["network_acl_id"] = response.get("NetworkAcl", {}).get("NetworkAclId", "Unavailable")
+        summary["network_acl_id"] = response.get("NetworkAcl", {}).get(
+            "NetworkAclId", "Unavailable"
+        )
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -1233,7 +1355,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -1264,7 +1388,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -1275,7 +1401,9 @@ class AwsEc2Connector(BaseConnector):
         group_names = param.get("group_names")
         next_token = param.get("next_token")
 
-        ret_val, max_results = self._validate_integer(action_result, param.get("max_results"), EC2_LIMIT_KEY)
+        ret_val, max_results = self._validate_integer(
+            action_result, param.get("max_results"), EC2_LIMIT_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1341,7 +1469,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         group_to_add = param["group_id"]
         instance_id = param["instance_id"]
@@ -1352,15 +1482,27 @@ class AwsEc2Connector(BaseConnector):
         modified = 0
         for network_interface_id, original_groups in interfaces:
             if group_to_add in original_groups:
-                action_result.add_data({"NetworkInterfaceId": network_interface_id, "Status": "already included"})
+                action_result.add_data(
+                    {"NetworkInterfaceId": network_interface_id, "Status": "already included"}
+                )
                 continue
             group_list = [*original_groups, group_to_add]
-            if not self._create_resource(action_result, "network_interface", network_interface_id, param):
+            if not self._create_resource(
+                action_result, "network_interface", network_interface_id, param
+            ):
                 return action_result.get_status()
-            ret_val, response = self._make_boto_call(action_result, "modify_attribute", Groups=group_list)
+            ret_val, response = self._make_boto_call(
+                action_result, "modify_attribute", Groups=group_list
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
-            action_result.add_data({"NetworkInterfaceId": network_interface_id, "Groups": group_list, "Response": response})
+            action_result.add_data(
+                {
+                    "NetworkInterfaceId": network_interface_id,
+                    "Groups": group_list,
+                    "Response": response,
+                }
+            )
             modified += 1
 
         # Add a dictionary that is made up of the most important values from data into the summary
@@ -1384,7 +1526,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         group_to_remove = param["group_id"]
         instance_id = param["instance_id"]
@@ -1397,15 +1541,27 @@ class AwsEc2Connector(BaseConnector):
         modified = 0
         for network_interface_id, original_groups in interfaces:
             if group_to_remove not in original_groups:
-                action_result.add_data({"NetworkInterfaceId": network_interface_id, "Status": "already absent"})
+                action_result.add_data(
+                    {"NetworkInterfaceId": network_interface_id, "Status": "already absent"}
+                )
                 continue
             group_list = [group_id for group_id in original_groups if group_id != group_to_remove]
-            if not self._create_resource(action_result, "network_interface", network_interface_id, param):
+            if not self._create_resource(
+                action_result, "network_interface", network_interface_id, param
+            ):
                 return action_result.get_status()
-            ret_val, response = self._make_boto_call(action_result, "modify_attribute", Groups=group_list)
+            ret_val, response = self._make_boto_call(
+                action_result, "modify_attribute", Groups=group_list
+            )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
-            action_result.add_data({"NetworkInterfaceId": network_interface_id, "Groups": group_list, "Response": response})
+            action_result.add_data(
+                {
+                    "NetworkInterfaceId": network_interface_id,
+                    "Groups": group_list,
+                    "Response": response,
+                }
+            )
             modified += 1
 
         # Add a dictionary that is made up of the most important values from data into the summary
@@ -1420,7 +1576,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -1458,7 +1616,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -1488,7 +1648,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("ec2", action_result, param):
             return action_result.get_status()
@@ -1498,7 +1660,9 @@ class AwsEc2Connector(BaseConnector):
         network_interface_ids = param.get("network_interface_ids")
         next_token = param.get("next_token")
 
-        ret_val, max_results = self._validate_integer(action_result, param.get("max_results"), EC2_LIMIT_KEY)
+        ret_val, max_results = self._validate_integer(
+            action_result, param.get("max_results"), EC2_LIMIT_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1517,7 +1681,9 @@ class AwsEc2Connector(BaseConnector):
             args["MaxResults"] = max_results
 
         # make rest call
-        ret_val, response = self._make_boto_call(action_result, "describe_network_interfaces", **args)
+        ret_val, response = self._make_boto_call(
+            action_result, "describe_network_interfaces", **args
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1534,7 +1700,9 @@ class AwsEc2Connector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # Add an action result object to self (BaseConnector) to represent the action for this param
-        action_result = self.add_action_result(ActionResult(self._sanitize_action_parameters(param)))
+        action_result = self.add_action_result(
+            ActionResult(self._sanitize_action_parameters(param))
+        )
 
         if not self._create_client("autoscaling", action_result, param):
             return action_result.get_status()
@@ -1542,7 +1710,9 @@ class AwsEc2Connector(BaseConnector):
         autoscaling_group_names = param.get("autoscaling_group_names")
         next_token = param.get("next_token")
 
-        ret_val, max_results = self._validate_integer(action_result, param.get("max_results"), EC2_LIMIT_KEY)
+        ret_val, max_results = self._validate_integer(
+            action_result, param.get("max_results"), EC2_LIMIT_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1556,7 +1726,9 @@ class AwsEc2Connector(BaseConnector):
             args["MaxRecords"] = max_results
 
         # make rest call
-        ret_val, response = self._make_boto_call(action_result, "describe_auto_scaling_groups", **args)
+        ret_val, response = self._make_boto_call(
+            action_result, "describe_auto_scaling_groups", **args
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1672,7 +1844,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -1705,7 +1879,9 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=EC2_DEFAULT_TIMEOUT)
+            r2 = requests.post(
+                login_url, verify=verify, data=data, headers=headers, timeout=EC2_DEFAULT_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))

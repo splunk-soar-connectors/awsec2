@@ -23,7 +23,9 @@ def collect_network_interface_groups(instance):
     collected = []
     for interface in interfaces:
         interface_id = interface.get("NetworkInterfaceId")
-        group_ids = [group.get("GroupId") for group in interface.get("Groups") or [] if group.get("GroupId")]
+        group_ids = [
+            group.get("GroupId") for group in interface.get("Groups") or [] if group.get("GroupId")
+        ]
         if not interface_id or not group_ids:
             raise ValueError("A network interface is missing its ID or security groups")
         collected.append((interface_id, group_ids))
