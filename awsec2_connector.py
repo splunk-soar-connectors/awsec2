@@ -29,7 +29,7 @@ from botocore.config import Config
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from awsec2_consts import *
+import awsec2_consts as consts
 from awsec2_security import collect_network_interface_groups, record_pagination_token
 
 
@@ -62,7 +62,7 @@ class AwsEc2Connector(BaseConnector):
         """
 
         error_code = None
-        error_msg = EC2_ERR_MSG_UNAVAILABLE
+        error_msg = consts.EC2_ERR_MSG_UNAVAILABLE
 
         self.error_print("Error occurred.", e)
         try:
@@ -96,22 +96,22 @@ class AwsEc2Connector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, EC2_VALID_INT_MSG.format(param=key)
+                        phantom.APP_ERROR, consts.EC2_VALID_INT_MSG.format(param=key)
                     ), None
 
                 parameter = int(parameter)
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, EC2_VALID_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.EC2_VALID_INT_MSG.format(param=key)
                 ), None
 
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, EC2_NON_NEG_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.EC2_NON_NEG_INT_MSG.format(param=key)
                 ), None
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, EC2_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
+                    phantom.APP_ERROR, consts.EC2_NON_NEG_NON_ZERO_INT_MSG.format(param=key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -239,7 +239,7 @@ class AwsEc2Connector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _create_resource(self, action_result, resource_type, identifier=None, param=None):
-        if resource_type not in EC2_RESOURCE_TYPES:
+        if resource_type not in consts.EC2_RESOURCE_TYPES:
             return action_result.set_status(
                 phantom.APP_ERROR, f"Incorrect resource type: {resource_type}"
             )
@@ -339,17 +339,17 @@ class AwsEc2Connector(BaseConnector):
         page_count = 0
 
         if (
-            self.get_action_identifier() in EC2_PAGINATION_SUPPORTED_ACTIONS
-            and EC2_PAGINATION_SUPPORTED_ACTIONS[self.get_action_identifier()] not in kwargs
+            self.get_action_identifier() in consts.EC2_PAGINATION_SUPPORTED_ACTIONS
+            and consts.EC2_PAGINATION_SUPPORTED_ACTIONS[self.get_action_identifier()] not in kwargs
         ):
-            kwargs["MaxResults"] = EC2_MAX_RESULTS_LIMIT
+            kwargs["MaxResults"] = consts.EC2_MAX_RESULTS_LIMIT
 
         while True:
             page_count += 1
-            if page_count > EC2_MAX_PAGINATION_PAGES:
+            if page_count > consts.EC2_MAX_PAGINATION_PAGES:
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    f"Pagination exceeded the maximum of {EC2_MAX_PAGINATION_PAGES} pages",
+                    f"Pagination exceeded the maximum of {consts.EC2_MAX_PAGINATION_PAGES} pages",
                 )
                 return []
 
@@ -472,7 +472,9 @@ class AwsEc2Connector(BaseConnector):
         instance_ids = param.get("instance_ids")
         dry_run = param.get("dry_run")
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit"), EC2_LIMIT_KEY)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit"), consts.EC2_LIMIT_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -536,7 +538,9 @@ class AwsEc2Connector(BaseConnector):
         subnet_ids = param.get("subnet_ids")
         dry_run = param.get("dry_run")
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit"), EC2_LIMIT_KEY)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit"), consts.EC2_LIMIT_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -582,7 +586,9 @@ class AwsEc2Connector(BaseConnector):
         vpc_ids = param.get("vpc_ids")
         dry_run = param.get("dry_run")
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit"), EC2_LIMIT_KEY)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit"), consts.EC2_LIMIT_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -956,7 +962,9 @@ class AwsEc2Connector(BaseConnector):
         restorable_by = param.get("restorable_by")
         owners = param.get("owners")
 
-        ret_val, limit = self._validate_integer(action_result, param.get("limit"), EC2_LIMIT_KEY)
+        ret_val, limit = self._validate_integer(
+            action_result, param.get("limit"), consts.EC2_LIMIT_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
@@ -1039,7 +1047,7 @@ class AwsEc2Connector(BaseConnector):
         )
 
         try:
-            source_region = EC2_REGION_DICT[param["source_region"]]
+            source_region = consts.EC2_REGION_DICT[param["source_region"]]
         except Exception:
             return action_result.set_status(
                 phantom.APP_ERROR, "Please provide valid value for 'source region' parameter"
@@ -1058,7 +1066,7 @@ class AwsEc2Connector(BaseConnector):
 
         if param.get("destination_region"):
             try:
-                args["DestinationRegion"] = EC2_REGION_DICT[param.get("destination_region")]
+                args["DestinationRegion"] = consts.EC2_REGION_DICT[param.get("destination_region")]
             except Exception:
                 return action_result.set_status(
                     phantom.APP_ERROR,
@@ -1402,7 +1410,7 @@ class AwsEc2Connector(BaseConnector):
         next_token = param.get("next_token")
 
         ret_val, max_results = self._validate_integer(
-            action_result, param.get("max_results"), EC2_LIMIT_KEY
+            action_result, param.get("max_results"), consts.EC2_LIMIT_KEY
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1661,7 +1669,7 @@ class AwsEc2Connector(BaseConnector):
         next_token = param.get("next_token")
 
         ret_val, max_results = self._validate_integer(
-            action_result, param.get("max_results"), EC2_LIMIT_KEY
+            action_result, param.get("max_results"), consts.EC2_LIMIT_KEY
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1711,7 +1719,7 @@ class AwsEc2Connector(BaseConnector):
         next_token = param.get("next_token")
 
         ret_val, max_results = self._validate_integer(
-            action_result, param.get("max_results"), EC2_LIMIT_KEY
+            action_result, param.get("max_results"), consts.EC2_LIMIT_KEY
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -1799,7 +1807,7 @@ class AwsEc2Connector(BaseConnector):
         # get the asset config
         config = self.get_config()
 
-        self._region = EC2_REGION_DICT.get(config[EC2_JSON_REGION])
+        self._region = consts.EC2_REGION_DICT.get(config[consts.EC2_JSON_REGION])
 
         self._proxy = {}
         env_vars = config.get("_reserved_environment_variables", {})
@@ -1811,18 +1819,18 @@ class AwsEc2Connector(BaseConnector):
         if config.get("use_role"):
             credentials = self._handle_get_ec2_role()
             if not credentials:
-                return self.set_status(phantom.APP_ERROR, EC2_ROLE_CREDENTIALS_FAILURE_MSG)
+                return self.set_status(phantom.APP_ERROR, consts.EC2_ROLE_CREDENTIALS_FAILURE_MSG)
             self._access_key = credentials.access_key
             self._secret_key = credentials.secret_key
             self._session_token = credentials.token
 
             return phantom.APP_SUCCESS
 
-        self._access_key = config.get(EC2_JSON_ACCESS_KEY)
-        self._secret_key = config.get(EC2_JSON_SECRET_KEY)
+        self._access_key = config.get(consts.EC2_JSON_ACCESS_KEY)
+        self._secret_key = config.get(consts.EC2_JSON_SECRET_KEY)
 
         if not (self._access_key and self._secret_key):
-            return self.set_status(phantom.APP_ERROR, EC2_BAD_ASSET_CONFIG_MSG)
+            return self.set_status(phantom.APP_ERROR, consts.EC2_BAD_ASSET_CONFIG_MSG)
 
         return phantom.APP_SUCCESS
 
@@ -1866,7 +1874,7 @@ if __name__ == "__main__":
             login_url = AwsEc2Connector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify, timeout=EC2_DEFAULT_TIMEOUT)
+            r = requests.get(login_url, verify=verify, timeout=consts.EC2_DEFAULT_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -1880,7 +1888,11 @@ if __name__ == "__main__":
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, verify=verify, data=data, headers=headers, timeout=EC2_DEFAULT_TIMEOUT
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=consts.EC2_DEFAULT_TIMEOUT,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
