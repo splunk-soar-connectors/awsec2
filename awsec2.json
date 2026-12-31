@@ -15,8 +15,8 @@
         }
     ],
     "license": "Copyright (c) 2019-2026 Splunk Inc.",
-    "app_version": "2.5.0",
-    "utctime_updated": "2026-10-29T04:09:05.484110Z",
+    "app_version": "2.5.1",
+    "utctime_updated": "2026-12-31T04:21:53.178105Z",
     "package_name": "phantom_awsec2",
     "main_module": "awsec2_connector.py",
     "min_phantom_version": "7.0.0",

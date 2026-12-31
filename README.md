@@ -1,7 +1,7 @@
 # AWS EC2
 
 Publisher: Splunk <br>
-Connector Version: 2.5.0 <br>
+Connector Version: 2.5.1 <br>
 Product Vendor: AWS <br>
 Product Name: EC2 <br>
 Minimum Product Version: 7.0.0
