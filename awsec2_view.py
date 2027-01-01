@@ -1,4 +1,4 @@
-# File: awsec2_view.py
+# This source file is awsec2_view.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #

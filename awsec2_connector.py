@@ -1,4 +1,4 @@
-# File: awsec2_connector.py
+# This source file is awsec2_connector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
@@ -1081,10 +1081,6 @@ class AwsEc2Connector(BaseConnector):
         else:
             if not self._create_client("ec2", action_result, param):
                 return action_result.get_status()
-
-        # The parameter is not added in the action as per the discussion in PAPP-26699
-        # if param.get('destination_outpost_arn'):
-        #     args['DestinationOutpostArn'] = param.get('destination_outpost_arn')
 
         if param.get("kms_key_id"):
             args["KmsKeyId"] = param.get("kms_key_id")
